@@ -1,0 +1,4 @@
+interface:
+  display_name: "Web 3D Pixel Diorama (Pixel PBR / Cycles Surfel / 3DGS)"
+  short_description: "Build & verify browser 3D pixel-art miniature dioramas across 324p Pixel-PBR, Cycles Surfel, and real-time 3DGS routes."
+  default_prompt: "Use web-pixel-diorama-3d to choose the best rendering route (324p Pixel-PBR, Blender Cycles Surfel, or real-time 3DGS), build an interactive Three.js miniature diorama, and verify it with automated Headless Chrome LookDev screenshots."
