@@ -1,8 +1,8 @@
 # web-pixel-diorama-3d
 
-An Agent Skill & production reference kit for building high-craft **browser-based 3D pixel-art miniature dioramas** with **Three.js / WebGL2**, **Blender Cycles path-traced surfel baking**, and **real-time EWA 3D Gaussian Splatting (3DGS)** — complete with switchable IP rendering styles, a zero-VRAM-leak multi-scene Gallery Hub, and an automated Headless Chrome LookDev verification loop.
+An Agent Skill for building **browser-based 3D dioramas** with Three.js and WebGL2. Choose pixel PBR, Cycles surfels, real-time Gaussian splatting or procedural meshes with custom NPR shaders. Compare renders against reference frames in Headless Chrome.
 
-> 一套面向 AI Coding Agent（Antigravity / Claude Code / Codex / Cursor）的 **Web 3D 像素微缩场景全路线构建 Skill 与开源工程模板**：覆盖 **324p 像素对齐 PBR（Eddie Lee 风格）**、**Blender Cycles 400 万点 Surfel 四重 IP 风格**、**纯前端实时 3D 高斯泼溅（3DGS）**、多幕无显存泄漏展厅与自动化同帧 LookDev 验收闭环。
+> 面向 Antigravity、Claude Code、Codex 和 Cursor 等编程代理的 Web 3D 微缩场景技能。支持低分像素 PBR、Cycles 烘焙点云、实时 3DGS、程序化 Mesh 与 NPR 着色，包含多幕展厅与同帧验收示例。
 
 ![7-Scene 3:4 Portrait Showcase](./docs/images/reel_7scenes_3x4.jpg)
 
@@ -22,13 +22,28 @@ Or copy this repository directly into your project's `.agents/skills/web-pixel-d
 
 ---
 
-## Three Proven Web 3D Miniature Routes / 三大技术路线对比
+## Four Web 3D Miniature Routes / 四条技术路线对比
 
 | Route / 路线 | Stack / 底层技术栈 | Visual Strengths / 视觉强项 | Footprint / 体量 |
 | :--- | :--- | :--- | :--- |
 | **Route A: 324p Pixel-Snapped PBR** *(Eddie Lee / `@eddietree` style)* | Three.js PBR Meshes + 4-channel procedural weathered textures + **non-AA 324p HalfFloat HDR FBO** + `NearestFilter` upscale + 4×4 Bayer dither | Crisp irregular wall paint patches, 3-layer chipped metal & rust drips, authentic 1px jagged silhouette edges, real metallic rail speculars & live CRT bounce light | Ultra-light (~few hundred KB code), locked 60 FPS |
 | **Route B: Blender Cycles Baked Surfel Cloud** | Blender 5.2 procedural modeling + **4K Cycles path-traced GI bake** → 3.7M–4.0M binary surfels + GPU skeletal vertex animation + **4 switchable IP styles** | Film-grade natural lighting ceiling (rose-window god-rays, multi-bounce GI, translucent pools, wind-blown dust/tarp) with real-time 3D normal relighting | ~60 MB `.bin` per act (explicit WebGL2 unmount on switch) |
 | **Route C: Pure-Code Real-Time EWA 3DGS** | Zero-asset TypeScript procedural generator (130k–315k anisotropic ellipsoids) + WebGL2 EWA covariance projection + 14-bit radix/counting sort + zero-slip bipedal IK | Zero external 3D assets, fast iteration, painterly pointillist atmosphere, world-locked zero-slip bipedal mechs & dynamic searchlights | Lightweight pure code, 60 FPS WebGL2 |
+| [**Route D · Procedural Mesh + NPR**](./references/mesh-npr.md) | Reference-calibrated orthographic camera, directional palettes, local light fields, joint batching and supersampling | Fixed-shot image and video matching, soft edges, animated mechanisms and windblown vegetation | Procedural geometry, no baked point file. At 1.32× per axis the scene buffer holds ~1.74× the output pixels |
+
+---
+
+## Try Route D / 试运行路线 D
+
+**Signal 07** is an eight-second Three.js scene with a pivoting semaphore, a pulsing lamp and wind-driven grass. Follow the [camera and shader guide](./references/mesh-npr.md) to adapt the [reusable module](./templates/mesh-npr/MeshNpr.mjs) to a reference frame.
+
+![Signal 07 rendered at t=2s with the Route D template](./docs/images/signal_mesh_npr.png)
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1 --directory templates/mesh-npr
+```
+
+在仓库根目录运行上述命令，打开 [Signal 07](http://127.0.0.1:8000/)。示例通过 jsDelivr 加载 Three.js 0.160.0。拖动旋转，滚轮缩放，双击复位，空格暂停，P 切换后处理。使用 [暂停模式](http://127.0.0.1:8000/?pause=1) 和 `window.__REC__.renderAt(2)` 可复现上图。离线依赖和单场景验证见[路线 D 指南](./references/mesh-npr.md)。
 
 ---
 
@@ -67,12 +82,17 @@ web-pixel-diorama-3d/
 ├── references/
 │   ├── pixel-pbr-architecture.md        # Route A: 324p HDR FBO, Bayer dither, 3-layer chipped paint, matte armor
 │   ├── cycles-surfel-and-3dgs.md        # Route B & C: Cycles 4K bake pitfalls, Voronoi thinning, 3DGS scale rules
+│   ├── mesh-npr.md                      # Route D camera fit, shader workflow and standalone checks
 │   └── lookdev-and-gallery-hub.md       # Headless Chrome CDP verification & zero-VRAM-leak Gallery Hub design
 ├── templates/
 │   ├── pixel-pbr/
 │   │   ├── PixelRenderer.ts             # Production 324p HDR NearestFilter + Bayer dither + filmic grade + bloom engine
 │   │   ├── ProceduralTextures.ts        # 4-channel procedural weathered PBR textures (walls, rust, chipped steel)
 │   │   └── CrtScreenCanvas.ts           # Deterministic 128x96 HTML5 Canvas CRT terminal controller
+│   ├── mesh-npr/
+│   │   ├── MeshNpr.mjs                  # Ortho calibration, rigid batches, palette shader and post passes
+│   │   ├── demo.mjs                     # Signal 07 scene and deterministic timeline
+│   │   └── index.html                   # Browser entry with versioned Three.js import map
 │   └── gallery-hub/
 │       └── server.mjs                   # Zero-dependency Node HTTP streamer for multi-scene dist/ galleries
 ├── scripts/
@@ -86,6 +106,8 @@ web-pixel-diorama-3d/
 ---
 
 ## Quick Verification & Recording Scripts / 自动化脚本用法
+
+The scripts below target the original gallery. Configure their local paths and reference inputs first. For the standalone Route D example, use [these checks](./references/mesh-npr.md#check).
 
 Requires Python 3 (`opencv-python`, `numpy`, `websockets`, `pillow`), local Google Chrome, and `ffmpeg` (for video recording):
 
